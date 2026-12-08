@@ -1,0 +1,53 @@
+name "multimux"
+description "Native D multichannel audio mixdown desktop app with lossless video passthrough (tgc + dui + dew)"
+authors "Ryan Johnson"
+copyright "Copyright (c) 2026, Desktop-Tooling"
+license "MIT"
+version "0.2.0"
+
+dependency "app-essentials" repository="git+https://github.com/dev-centr/app-essentials.git" version="b2efb6c4157d5a69f3e7a8de5c2042338f1320aa"
+dependency "dui" repository="git+https://github.com/dlang-supplemental/dui.git" version="777c98aa19dda213b0b528d3d377277ee61253df"
+dependency "dew" version="~>0.1.9"
+dependency "tgc" version="~>0.2.0"
+
+targetType "executable"
+targetName "multimux"
+mainSourceFile "source/app.d"
+sourcePaths "source"
+importPaths "source"
+stringImportPaths "."
+
+libs "comdlg32" "shell32" "user32" "kernel32" platform="windows"
+
+configuration "application" {
+	targetType "executable"
+	mainSourceFile "source/app.d"
+	versions "Tgc_default" "DewHeadless"
+}
+
+configuration "windowed" {
+	targetType "executable"
+	mainSourceFile "source/app.d"
+	versions "Tgc_default" "MultimuxWindowed"
+	subConfiguration "dew" "gpu"
+	dependency "glfw-d" version="~>1.1.2"
+	dependency "vello-d" version="~>0.1.4"
+	# VELLO_BRIDGE_DIR must be an absolute path to vello_bridge/target/release.
+	# LDC passes lflags as -L<flag>, so use libs + /LIBPATH (or -L).
+	platform "windows" {
+		lflags "/SUBSYSTEM:WINDOWS"
+		lflags "/ENTRY:mainCRTStartup"
+		lflags "/LIBPATH:$VELLO_BRIDGE_DIR"
+		libs "vello_bridge" "advapi32" "userenv" "ws2_32" "bcrypt" "ntdll" "kernel32" "shell32" "ole32" "comdlg32" "user32"
+	}
+	platform "posix" {
+		lflags "-L$VELLO_BRIDGE_DIR"
+		libs "vello_bridge" "pthread" "dl" "m"
+	}
+}
+
+configuration "unittest" {
+	targetType "executable"
+	mainSourceFile "source/app.d"
+	versions "Tgc_default" "DewHeadless" "MultimuxTest"
+}

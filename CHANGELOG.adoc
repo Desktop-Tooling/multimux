@@ -5,6 +5,18 @@ This document records the developmental history of multimux.
 
 == Timeline
 
+* 2026-12-07 - Standardized Updates & Diagnostics settings
++
+Migrated desktop build configuration and release workflow to D + `dui`/`dew` + `app-essentials`, adding the standardized Settings -> Updates & Diagnostics section with verified GitHub Release updates, rotating diagnostics logs, redacted debug info copy/dump export, external log openers, and `latest.json` release feed emission.
+
+* link:changelog-details/2026-05-27%20-%20Handle%20Metadata%20Read%20Errors%20and%20Missing%20FFmpeg.adoc[2026-05-27 - Handle Metadata Read Errors and Missing FFmpeg]
++
+Added comprehensive error visibility inside the landing dropzone and customized Red LED status indicators. Previously, file metadata probing errors (such as missing ffprobe/ffmpeg) were caught but remained hidden, causing the app to silently do nothing when a file was loaded. Now, diagnostic troubleshooting feedback is presented immediately.
+
+* link:changelog-details/2026-05-27%20-%20Restructure%20Homepage%20Lay%20Explanation.adoc[2026-05-27 - Restructure Homepage Lay Explanation]
++
+Restructured the website landing page and repository `README.adoc` to prioritize a user-friendly lay explanation. This clarifies exactly who the tool is for (OBS/screen recorders stripping copyright music) and how it solves the multi-track video player limitation, before presenting technical D-lang specs.
+
 * link:changelog-details/2026-05-27%20-%20Fix%20MKV%20Selection%20Filter.adoc[2026-05-27 - Fix MKV Selection Filter]
 +
 Fixed an issue in the manual file selection dialog where Matroska Video (.mkv) files were filtered out. The file input accept attribute was explicitly expanded to include `.mkv`, `.mp4`, `.ts`, and `.mov` alongside the generic `video/*` category.
