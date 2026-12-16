@@ -1,0 +1,32 @@
+installer {
+    name "multimux"
+    version "0.2.0"
+    id "DesktopTooling.multimux"
+    publisher "Desktop-Tooling"
+    description "Multichannel audio mixdown tool for video files powered by ffmpeg"
+    plugin "nsis"
+    app-kind "gui"
+    exe "multimux.exe"
+    path-mode "shim"
+    shim-scope "user"
+    extras {
+        installDir "$LOCALAPPDATA\\Programs\\multimux"
+        outFile "multimux-0.2.0-windows-x64-setup.exe"
+        startMenuName "multimux - Audio Track Mixdown"
+        startMenuComment "Mix multiple video audio tracks into one master track with lossless video passthrough"
+        productCode "{36E7B238-E6AB-414F-9B15-376A3076F2A8}"
+        requestExecutionLevel "user"
+        upgradeCode "{ADE730FD-4A50-4D1A-83A8-1CD7CCFCB79F}"
+    }
+    files {
+        file "multimux.exe"
+        file "vello_bridge.dll"
+        file "icon.ico"
+        file "LICENSE"
+        file "README.md"
+        file "CHANGELOG.adoc"
+    }
+    shims {
+        shim "multimux" target="multimux.exe"
+    }
+}

@@ -4,38 +4,28 @@
 # Allow directories
 !*/
 
-# Explicitly ignore dependency and build folders (stops recursive allow-list matching)
-node_modules/
+# Explicitly ignore build, local binary, and site dependency folders
 dist/
 out/
-.eslintcache
-.vscode/
+.dub/
 site/node_modules/
 site/dist/
+multimux.exe
+multimux.pdb
+vello_bridge.dll
 
-# Allow configuration files
+# Allow configuration and metadata files
 !.gitignore
+!.gitattributes
+!.editorconfig
+!VERSION
+!LICENSE
 !dub.sdl
 !dub.selections.json
-!.npmrc
-!package.json
-!tsconfig.json
-!tsconfig.node.json
-!tsconfig.web.json
-!electron.vite.config.ts
-!electron-builder.yml
-!eslint.config.mjs
-!.editorconfig
-!.prettierignore
-!.prettierrc.yaml
+!installer.kdl
 
 # Allow source files
 !source/**
-!src/**
-!core/**
-core/multimux-core.exe
-core/multimux-core
-core/multimux-core.pdb
 
 # Allow resources & build configurations
 !resources/**
@@ -51,4 +41,3 @@ core/multimux-core.pdb
 !docs/**
 !site/package.json
 !site/build.js
-!/.gitattributes

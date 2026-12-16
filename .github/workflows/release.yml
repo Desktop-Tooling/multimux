@@ -3,56 +3,179 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag/version (e.g. 0.2.0)
+        required: false
 
 permissions:
   contents: write
 
 jobs:
-  windows-x64:
-    name: Windows x64
-    runs-on: windows-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            triplet: windows-x64
+          - os: ubuntu-latest
+            triplet: linux-x64
+          - os: macos-15
+            triplet: macos-arm64
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: dlang-community/setup-dlang@v2
         with:
           compiler: ldc-latest
       - uses: dtolnay/rust-toolchain@stable
-      - name: Build vello_bridge
+        if: runner.os == 'Windows'
+      - name: Stamp version from tag
+        shell: bash
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.tag }}" ]; then
+            ver="${{ github.event.inputs.tag }}"
+            ver="${ver#v}"
+          fi
+          echo "$ver" > VERSION
+          echo "REL_VER=$ver" >> "$GITHUB_ENV"
+      - name: Run unit tests
+        run: dub test -c unittest --compiler=ldc2
+      - name: Build Windows GPU binary & Ibex NSIS installer
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           git clone --depth 1 https://github.com/dlang-supplemental/vello-d.git "$env:RUNNER_TEMP\vello-d"
           cargo build --release --manifest-path "$env:RUNNER_TEMP\vello-d\vello_bridge\Cargo.toml"
-          echo "VELLO_BRIDGE_DIR=$env:RUNNER_TEMP\vello-d\vello_bridge\target\release" >> $env:GITHUB_ENV
-      - name: Test & build native multimux
-        shell: pwsh
-        run: |
-          dub test -c unittest --compiler=ldc2
-          dub build -c windowed --compiler=ldc2 --build=release
-      - name: Package zip and emit update feed manifest
-        shell: pwsh
-        run: |
-          $ver = "${{ github.ref_name }}".TrimStart("v")
-          if (-not $ver) { $ver = (Get-Content VERSION -Raw).Trim() }
-          New-Item -ItemType Directory -Force -Path dist/stage, dist/release | Out-Null
-          Copy-Item multimux.exe, CHANGELOG.adoc, README.md, LICENSE dist/stage/ -ErrorAction SilentlyContinue
-          Compress-Archive -Path dist/stage/* -DestinationPath "dist/release/multimux-$ver-windows-x64.zip" -Force
+          $bridgeDir = "$env:RUNNER_TEMP\vello-d\vello_bridge\target\release"
+          $env:VELLO_BRIDGE_DIR = $bridgeDir
+          $env:DFLAGS = "-L=$bridgeDir\vello_bridge.dll.lib"
+          dub build -c windowed --compiler=ldc2 --build=release --force
+
+          New-Item -ItemType Directory -Force -Path "out\windows-x64", "out\installers" | Out-Null
+          Copy-Item multimux.exe, LICENSE, README.md, CHANGELOG.adoc, VERSION "out\windows-x64\" -Force
+          Copy-Item "$bridgeDir\vello_bridge.dll" "out\windows-x64\" -Force
+          Copy-Item build\icon.ico "out\windows-x64\icon.ico" -Force
+
+          choco install nsis --no-progress -y
+          $ibexWs  = Join-Path $env:RUNNER_TEMP 'ibex-ws'
+          $ibexSrc = Join-Path $ibexWs 'dev-centr\ibex-install-builder'
+          $kdlSrc  = Join-Path $ibexWs 'dlang-supplemental\kdl-d'
+          git clone --depth 1 https://github.com/dev-centr/ibex-install-builder.git $ibexSrc
+          git clone --depth 1 https://github.com/dlang-supplemental/kdl-d.git $kdlSrc
+          dub build --root="$ibexSrc" --compiler=ldc2 --build=release
+          dub build --root="$ibexSrc" -c osh-shim --compiler=ldc2 --build=release
+          $ibexExe = Join-Path $ibexSrc 'ibex.exe'
+
+          $stage = Join-Path $env:RUNNER_TEMP 'multimux-stage'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item out\windows-x64\* $stage\ -Force
+          $kdl = (Get-Content installer.kdl -Raw) `
+            -replace 'version "[^"]+"', "version `"$env:REL_VER`"" `
+            -replace 'outFile "[^"]+"', "outFile `"multimux-$env:REL_VER-windows-x64-setup.exe`""
+          [System.IO.File]::WriteAllText((Join-Path $stage 'installer.kdl'), $kdl, [System.Text.UTF8Encoding]::new($false))
+          & $ibexExe build $stage --plugin=nsis
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $stage "dist\multimux-$env:REL_VER-windows-x64-setup.exe") "out\installers\" -Force
+
           git clone --depth 1 https://github.com/dev-centr/app-essentials.git "$env:RUNNER_TEMP\app-essentials"
           pwsh -NoProfile -File "$env:RUNNER_TEMP\app-essentials\scripts\emit-update-feed.ps1" `
             -AppId "multimux" `
-            -Version $ver `
+            -Version $env:REL_VER `
             -RepoSlug "Desktop-Tooling/multimux" `
-            -ArtifactsDir "dist/release" `
-            -OutDir "dist/release"
+            -ArtifactsDir "out\installers" `
+            -OutDir "out\installers"
+      - name: Build Unix binary
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dub build -c application --compiler=ldc2 --build=release
+          ./multimux --version
+          ./multimux --headless
+          mkdir -p "out/${{ matrix.triplet }}"
+          cp multimux "out/${{ matrix.triplet }}/multimux"
+          chmod +x "out/${{ matrix.triplet }}/multimux"
+          cp LICENSE README.md CHANGELOG.adoc VERSION "out/${{ matrix.triplet }}/"
       - uses: actions/upload-artifact@v7
         with:
-          name: multimux-windows-x64
-          path: dist/release/*
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
+          name: multimux-${{ matrix.triplet }}
+          path: out/${{ matrix.triplet }}/**
+          retention-days: 1
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
         with:
-          files: dist/release/*
+          name: installer-${{ matrix.triplet }}
+          path: out/installers/*
+          retention-days: 1
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+      - name: Pack archives, installers, feed, & SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-files
+          ver=$(cat VERSION | tr -d '[:space:]')
+          if [[ "${GITHUB_REF_NAME}" == v* ]]; then ver="${GITHUB_REF_NAME#v}"; fi
+          shopt -s nullglob
+          for asset in artifacts/installer-*/*; do
+            cp -v "$asset" release-files/
+          done
+          for d in artifacts/multimux-*; do
+            trip=${d##*multimux-}
+            (cd "$d" && zip -r "../../release-files/multimux-${ver}-${trip}.zip" .)
+          done
+          (cd release-files && sha256sum * > SHA256SUMS)
+          ls -la release-files
+      - uses: softprops/action-gh-release@v3
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: release-files/*
+          generate_release_notes: true
+          name: multimux ${{ github.ref_name }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-winget:
+    name: Publish Winget Package
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check WINGET_TOKEN
+        id: gate
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if [ -z "${WINGET_TOKEN:-}" ]; then
+            echo "::warning::WINGET_TOKEN secret missing — skipping winget update."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Submit to microsoft/winget-pkgs
+        if: steps.gate.outputs.ok == 'true'
+        continue-on-error: true
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: DesktopTooling.multimux
+          installers-regex: 'multimux-.*-windows-x64-setup\.exe$'
+          release-tag: ${{ github.ref_name }}
+          token: ${{ secrets.WINGET_TOKEN }}
+          fork-user: AMDphreak

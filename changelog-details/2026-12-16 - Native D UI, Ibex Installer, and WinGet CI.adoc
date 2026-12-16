@@ -1,0 +1,19 @@
+= 2026-12-16 - Native D UI, Ibex Installer, and WinGet CI
+:toc:
+
+Detailed notes for `v0.2.0` (`Desktop-Tooling/multimux`).
+
+== Highlights
+
+=== 1. Full Native D Desktop Migration (`tgc` + `dui` + `dew`)
+* Replaced the Electron + SolidJS + TypeScript shell and separate `multimux-core` binary with a single native D executable compiled with LDC (`dub.sdl`).
+* Built the Tactile Concrete & Analog Studio mixing console directly on `dew` (`VelloRenderBackend` GPU 2D renderer via `vello-d` + `glfw-d`) and `dui` (`DuiApp`, `ThemeTokens`, `Card`, `Alert`, `StyledButton`, `SegmentedControl`), with `tgc` thread-local GC (`Tgc_default`) and a `tgc.region.Region`-backed `WorkerBridge` for non-blocking FFmpeg/FFprobe execution.
+* Configured `windows-ldc` linking with `/SUBSYSTEM:WINDOWS` and `/ENTRY:wmainCRTStartup` (`PE_SUBSYSTEM=2`, zero console window flash on GUI launch) plus `AttachConsole(ATTACH_PARENT_PROCESS)` for `probe`, `mux`, `--version`, and `--headless` CLI subcommands.
+
+=== 2. Ibex NSIS Installer & CLI Shims
+* Added `installer.kdl` using `dev-centr/ibex-install-builder` (`plugin "nsis"`, `app-kind "gui"`, `path-mode "shim"`, `shim-scope "user"`), producing `multimux-0.2.0-windows-x64-setup.exe`.
+* Configured Start Menu shortcut metadata (`startMenuName`, `startMenuComment`), Installed Apps registration, and `osh-shim` registration for `multimux`.
+
+=== 3. CI, Release, and WinGet Automation
+* Added `.github/workflows/ci.yml` for cross-platform `dub test`, `application` headless smoke checks, and Windows `windowed` GPU compilation.
+* Updated `.github/workflows/release.yml` to build Windows GPU installers via Ibex, emit the `app-essentials` update feed (`latest.json`), publish `SHA256SUMS` + archives, and auto-submit updates to `microsoft/winget-pkgs` using the `Desktop-Tooling` org-level `WINGET_TOKEN` (with manual `.github/workflows/winget.yml` fallback).

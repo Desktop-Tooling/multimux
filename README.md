@@ -1,16 +1,18 @@
 <a id="readme-top"></a>
 <div align="center">
-  <a href="https://github.com/AMDphreak/multimux/graphs/contributors"><img src="https://img.shields.io/github/contributors/AMDphreak/multimux.svg?style=for-the-badge" alt="Contributors"></a>
-  <a href="https://github.com/AMDphreak/multimux/network/members"><img src="https://img.shields.io/github/forks/AMDphreak/multimux.svg?style=for-the-badge" alt="Forks"></a>
-  <a href="https://github.com/AMDphreak/multimux/stargazers"><img src="https://img.shields.io/github/stars/AMDphreak/multimux.svg?style=for-the-badge" alt="Stargazers"></a>
-  <a href="https://github.com/AMDphreak/multimux/issues"><img src="https://img.shields.io/github/issues/AMDphreak/multimux.svg?style=for-the-badge" alt="Issues"></a>
+  <a href="https://github.com/Desktop-Tooling/multimux/graphs/contributors"><img src="https://img.shields.io/github/contributors/Desktop-Tooling/multimux.svg?style=for-the-badge" alt="Contributors"></a>
+  <a href="https://github.com/Desktop-Tooling/multimux/network/members"><img src="https://img.shields.io/github/forks/Desktop-Tooling/multimux.svg?style=for-the-badge" alt="Forks"></a>
+  <a href="https://github.com/Desktop-Tooling/multimux/stargazers"><img src="https://img.shields.io/github/stars/Desktop-Tooling/multimux.svg?style=for-the-badge" alt="Stargazers"></a>
+  <a href="https://github.com/Desktop-Tooling/multimux/issues"><img src="https://img.shields.io/github/issues/Desktop-Tooling/multimux.svg?style=for-the-badge" alt="Issues"></a>
 
-  <h1>multimux: Master Audio Mixdown Suite</h1>
-  <p>A lightweight, cross-platform desktop app (Electron, SolidJS, TypeScript) to visually mix multiple discrete audio tracks from a recording into one master track while preserving video bit-for-bit (<code>-c:v copy</code>).</p>
+  <h1>multimux</h1>
+  <p>Multichannel audio mixdown tool for video files powered by ffmpeg — native D desktop app with <code>tgc</code>, <code>dui</code>, <code>dew</code>, and lossless video passthrough (<code>-c:v copy</code>).</p>
   <p>
-    <a href="https://github.com/AMDphreak/multimux/issues">Report Bug</a>
+    <a href="https://desktop-tooling.github.io/multimux/">Website &amp; Docs</a>
     &middot;
-    <a href="https://github.com/AMDphreak/multimux/issues">Request Feature</a>
+    <a href="https://github.com/Desktop-Tooling/multimux/issues">Report Bug</a>
+    &middot;
+    <a href="https://github.com/Desktop-Tooling/multimux/issues">Request Feature</a>
   </p>
 
   <img src="resources/icon.png" alt="multimux Logo" width="128" height="128" />
@@ -36,35 +38,47 @@
 
 ## About The Project
 
-Screen-recording apps often capture mic, game, and chat on separate tracks. Players usually only hear track 1. multimux mixes selected tracks with FFmpeg `amix` while copying the video stream losslessly.
+Screen-recording apps (OBS, ShadowPlay, etc.) often capture mic, game, and voice chat on separate discrete tracks. Standard media players and upload platforms usually only play Track 1. **multimux** mixes selected tracks down to Track 1 using FFmpeg `amix` while copying the video stream bit-for-bit (`-c:v copy`), with zero video quality loss.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ### Built With
 
-* **Desktop** — [![Electron][Electron.com]][Electron-url]
-  * [![SolidJS][SolidJS.dev]][SolidJS-url]
-  * [![TypeScript][TypeScript.com]][TypeScript-url]
-* **Media** — [![FFmpeg][FFmpeg.org]][FFmpeg-url] / FFprobe
+* **Native UI & Runtime** — [![D Language][Dlang.org]][Dlang-url] (`tgc` thread-local GC, `dew` Vello GPU renderer, `dui` components, `app-essentials` updates & diagnostics)
+* **Installer** — [Ibex](https://github.com/dev-centr/ibex-install-builder) (`installer.kdl` -> Windows NSIS setup + `osh-shim`)
+* **Media Engine** — [![FFmpeg][FFmpeg.org]][FFmpeg-url] / FFprobe
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Getting Started
 
-### Prerequisites
+### Windows (WinGet / Installer)
 
-* Windows 10/11, macOS, or Linux
-* `ffmpeg` and `ffprobe` on PATH
-* Node.js + pnpm
-
-### Installation
-
-```bash
-pnpm install
-pnpm run dev
+```powershell
+winget install DesktopTooling.multimux
 ```
 
-Use `F12` for the developer console if needed.
+Or download `multimux-<version>-windows-x64-setup.exe` from [GitHub Releases](https://github.com/Desktop-Tooling/multimux/releases).
+
+### Prerequisites
+
+* Windows 10/11 (GPU windowed console), Linux, or macOS (CLI / headless)
+* `ffmpeg` and `ffprobe` on `PATH` (e.g. `winget install Gyan.FFmpeg`) or set via `FFMPEG_PATH` / `FFPROBE_PATH`
+
+### Building from Source (Contributors)
+
+Requires LDC (`ldc2`) + DUB, plus Rust (`cargo`) for the Windows GPU `vello_bridge` target:
+
+```powershell
+dub test -c unittest --compiler=ldc2
+dub build -c application --compiler=ldc2 --build=release
+```
+
+For the GPU windowed build on Windows:
+
+```powershell
+dub build -c windowed --compiler=ldc2 --build=release
+```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -72,44 +86,33 @@ Use `F12` for the developer console if needed.
 
 ### First mixdown
 
-1. Launch multimux.
-2. Drag a recording onto the **Inlet Port**.
-3. Toggle channels and adjust faders.
-4. Click **Mix & Mux Master**.
-5. Open the output from the completion overlay.
+1. Launch `multimux` (from Start Menu or terminal shim `multimux`).
+2. Drag a multi-track recording onto the dropzone or click **Open Video File...**.
+3. Toggle channels and drag the vertical faders (or use `-` / `0dB` / `+`).
+4. Choose **AAC** or **OPUS** and bitrate (`128k`–`320k`) under **Output Mux Specs**.
+5. Click **Mix & Mux Master**, then click **Open File Location** when finished.
 
-### Volume (dB)
+### CLI Subcommands
 
-* Drag faders up to `+6.0 dB` or down to mute.
-* Double-click a fader to reset to `0.0 dB`.
-
-### Codecs
-
-Under *Output Mux Specs*, choose **AAC** or **OPUS** and a bitrate (128k–320k).
-
-### Silent video
-
-Mute all channels, then mix — multimux uses FFmpeg `-an`.
-
-### Build scripts
-
-* `pnpm run dev` — hot-reload development
-* `pnpm run build` — compile assets
-* `pnpm run build:win` — Windows installer under `dist/`
+* `multimux [video_file]` — Launch desktop mixing console (optionally preloading a file)
+* `multimux probe <file>` — Inspect container streams as JSON
+* `multimux mux [json]` — Mix streams headlessly from a JSON spec (or stdin)
+* `multimux --headless` — Run a single software-rendered smoke frame
+* `multimux --version` — Print version and exit
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Explanation
 
-Unlike full re-encodes, multimux:
+Unlike full NLE re-encodes, multimux performs two operations simultaneously:
 
 1. **Video stream copy (`-c:v copy`)** — lossless, fast container remux of video packets.
-2. **Audio mixdown (`amix`)** — decode selected tracks, apply volume, mix, encode one stereo master.
+2. **Audio mixdown (`amix`)** — decodes selected tracks, applies per-track volume gain, sums them, and encodes one master audio track.
 
-Example filter graph (CH1 at 1.0, CH3 at 1.5):
+Example filter graph (CH1 at `1.00`, CH3 at `1.50`):
 
 ```text
-[0:a:0]volume=1.0[a0]; [0:a:2]volume=1.5[a2]; [a0][a2]amix=inputs=2:duration=longest:dropout_transition=0[a]
+[0:a:0]volume=1.00[a0]; [0:a:2]volume=1.50[a1]; [a0][a1]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0[a]
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -124,32 +127,18 @@ See [CHANGELOG.adoc](CHANGELOG.adoc).
 
 Fork, branch, and open a pull request.
 
-### Top contributors
-
-<a href="https://github.com/AMDphreak/multimux/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=AMDphreak/multimux" alt="contributors" />
-</a>
-
-For per-person profile links, prefer [all-contributors](https://allcontributors.org/).
-
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Contact
 
 Ryan Johnson — [@amdphreak](https://twitter.com/amdphreak)
 
-Project Link: [https://github.com/AMDphreak/multimux](https://github.com/AMDphreak/multimux)
-
-Site: [https://ryanjohnson.dev](https://ryanjohnson.dev)
+Project Link: [https://github.com/Desktop-Tooling/multimux](https://github.com/Desktop-Tooling/multimux)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[Electron.com]: https://img.shields.io/badge/Electron-191970?style=for-the-badge&logo=Electron&logoColor=white
-[Electron-url]: https://www.electronjs.org/
-[SolidJS.dev]: https://img.shields.io/badge/SolidJS-2C4F7C?style=for-the-badge&logo=solid&logoColor=white
-[SolidJS-url]: https://www.solidjs.com/
-[TypeScript.com]: https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white
-[TypeScript-url]: https://www.typescriptlang.org/
+[Dlang.org]: https://img.shields.io/badge/D-B03931?style=for-the-badge&logo=d&logoColor=white
+[Dlang-url]: https://dlang.org/
 [FFmpeg.org]: https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white
 [FFmpeg-url]: https://ffmpeg.org/

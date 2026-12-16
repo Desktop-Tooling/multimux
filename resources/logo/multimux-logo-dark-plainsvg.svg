@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 512 512"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <title
+     id="title11">Multimux Logo</title>
+  <defs
+     id="defs1" />
+  <g
+     id="layer1"
+     transform="translate(235.57125,331.28517)">
+    <g
+       id="g11-4"
+       transform="translate(-245.43005,-347.44944)">
+      <rect
+         style="fill:#2d2d2d;fill-opacity:1;stroke-width:44.7776;stroke-dasharray:none;paint-order:stroke fill markers"
+         id="rect12"
+         width="477.74268"
+         height="482.9722"
+         x="26.987457"
+         y="30.678169"
+         rx="15.538451"
+         ry="20" />
+      <circle
+         style="fill:#ededed;fill-opacity:1;stroke-width:50.801;paint-order:stroke fill markers"
+         id="path11-3"
+         cx="109.73542"
+         cy="116.07243"
+         r="61.506992" />
+      <circle
+         style="fill:#ededed;fill-opacity:1;stroke-width:50.801;paint-order:stroke fill markers"
+         id="path11-85-1"
+         cx="421.98218"
+         cy="116.07243"
+         r="61.506992" />
+      <circle
+         style="fill:#ededed;fill-opacity:1;stroke-width:50.801;paint-order:stroke fill markers"
+         id="path11-8-2"
+         cx="109.73542"
+         cy="272.16428"
+         r="61.506992" />
+      <circle
+         style="fill:#ededed;fill-opacity:1;stroke-width:50.801;paint-order:stroke fill markers"
+         id="path11-1-3"
+         cx="109.73542"
+         cy="428.2561"
+         r="61.506992" />
+      <rect
+         style="fill:#ededed;fill-opacity:1;stroke-width:62.8685;paint-order:stroke fill markers"
+         id="rect11-3"
+         width="309.81085"
+         height="51.154327"
+         x="112.17134"
+         y="90.495262" />
+      <rect
+         style="fill:#ededed;fill-opacity:1;stroke-width:46.1534;paint-order:stroke fill markers"
+         id="rect11-2-4"
+         width="166.96992"
+         height="51.154327"
+         x="112.17134"
+         y="246.5871" />
+      <rect
+         style="fill:#ededed;fill-opacity:1;stroke-width:46.1534;paint-order:stroke fill markers"
+         id="rect11-23-1"
+         width="166.96992"
+         height="51.154327"
+         x="112.17134"
+         y="402.67896" />
+      <rect
+         style="fill:#ededed;fill-opacity:1;stroke-width:68.0832;paint-order:stroke fill markers"
+         id="rect11-23-9-1"
+         width="363.33801"
+         height="51.154327"
+         x="90.495262"
+         y="-307.15433"
+         transform="rotate(90)" />
+    </g>
+  </g>
+  <metadata
+     id="metadata11">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>Multimux Logo</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+</svg>

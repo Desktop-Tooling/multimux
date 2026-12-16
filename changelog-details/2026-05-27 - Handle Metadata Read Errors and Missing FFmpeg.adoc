@@ -1,0 +1,15 @@
+= 2026-05-27 - Handle Metadata Read Errors and Missing FFmpeg
+:toc:
+
+This detailed changelog describes the fix for displaying file metadata load errors (such as a missing ffprobe/ffmpeg dependency) directly inside the landing dropzone rather than failing silently.
+
+== Fixes & Enhancements
+
+=== 1. Error Visibility in Landing Dropzone
+* Added an error diagnostics panel directly inside the main dropzone of `src/renderer/src/App.tsx`.
+* Previously, when a file failed to load (e.g., due to a missing backend tool or invalid codec), the metadata probe failed, setting an error state. However, because the error dialog card was placed inside the file-loaded view structure, it remained completely hidden, leaving the user with a silent failure where selecting a file "did nothing".
+* By lifting the error presentation to be displayed in both the dropzone (fallback) and mixing view (loaded) states, the application now gracefully presents descriptive troubleshooting details when a file load fails.
+
+=== 2. Dynamic LED Indicator Feedback
+* Designed custom Red LED (`led-red`, `led-red-dim`) variables and classes matching the project's premium tactile physical hardware aesthetics.
+* The dropzone now shows a red **Metadata Read Error** panel when a metadata read error occurs, guiding the user to diagnostic information immediately.

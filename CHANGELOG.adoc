@@ -5,6 +5,10 @@ This document records the developmental history of multimux.
 
 == Timeline
 
+* link:changelog-details/2026-12-16%20-%20Native%20D%20UI%2C%20Ibex%20Installer%2C%20and%20WinGet%20CI.adoc[2026-12-16 - v0.2.0: Native D UI, Ibex Installer, and WinGet CI]
++
+Transferred repository to `Desktop-Tooling/multimux`, completed the migration from Electron/SolidJS to native D (`tgc` + `dui` + `dew` + `app-essentials`), fixed Windows GUI subsystem linking (`/SUBSYSTEM:WINDOWS` + `/ENTRY:wmainCRTStartup`), added `installer.kdl` (Ibex NSIS + `osh-shim`), wired cross-platform CI + WinGet release automation using the org `WINGET_TOKEN`, and updated documentation and the static site.
+
 * 2026-12-07 - Standardized Updates & Diagnostics settings
 +
 Migrated desktop build configuration and release workflow to D + `dui`/`dew` + `app-essentials`, adding the standardized Settings -> Updates & Diagnostics section with verified GitHub Release updates, rotating diagnostics logs, redacted debug info copy/dump export, external log openers, and `latest.json` release feed emission.
@@ -15,7 +19,7 @@ Added comprehensive error visibility inside the landing dropzone and customized 
 
 * link:changelog-details/2026-05-27%20-%20Restructure%20Homepage%20Lay%20Explanation.adoc[2026-05-27 - Restructure Homepage Lay Explanation]
 +
-Restructured the website landing page and repository `README.adoc` to prioritize a user-friendly lay explanation. This clarifies exactly who the tool is for (OBS/screen recorders stripping copyright music) and how it solves the multi-track video player limitation, before presenting technical D-lang specs.
+Restructured the website landing page and repository `README` to prioritize a user-friendly lay explanation. This clarifies exactly who the tool is for (OBS/screen recorders stripping copyright music) and how it solves the multi-track video player limitation, before presenting technical D-lang specs.
 
 * link:changelog-details/2026-05-27%20-%20Fix%20MKV%20Selection%20Filter.adoc[2026-05-27 - Fix MKV Selection Filter]
 +

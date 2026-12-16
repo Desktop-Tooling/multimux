@@ -1,0 +1,19 @@
+= 2026-05-27 - Restructure Homepage Lay Explanation
+:toc:
+
+This detailed changelog details the restructurings made to the multimux website homepage and README.adoc to prioritize the user-facing lay explanation of the application's purpose.
+
+== Enhancements
+
+=== 1. Skeuomorphic Lay Explanation Console Panel
+* Added a custom, highly styled, recessed digital diagnostic console panel to the center of the homepage.
+* The display panel features a glowing amber LED indicator and presents the lay explanation in a clean, highly structured, and easy-to-read format.
+* Explains the OBS streaming copyright workflow, multi-track audio limitations, and how multimux losslessly fixes the issue in seconds.
+
+=== 2. Re-prioritization of Technical Specs
+* Moved the dense technical specifications below the lay explanation.
+* Formatted the technical specs under a neat `// TECHNICAL ARCHITECTURE` sub-section header to make the page less intimidating to newcomers.
+
+=== 3. README.adoc Synchronization
+* Embedded the same lay explanation at the top of the repository `README.adoc` under a styled `[IMPORTANT]` admonition block.
+* Ensures developers and creators visiting the GitHub landing page immediately understand what problem multimux solves before diving into the installation or CLI specs.
