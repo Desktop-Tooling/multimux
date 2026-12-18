@@ -84,10 +84,12 @@ jobs:
           Copy-Item (Join-Path $stage "dist\multimux-$env:REL_VER-windows-x64-setup.exe") "out\installers\" -Force
 
           git clone --depth 1 https://github.com/dev-centr/app-essentials.git "$env:RUNNER_TEMP\app-essentials"
+          $relTag = "v$($env:REL_VER)"
           pwsh -NoProfile -File "$env:RUNNER_TEMP\app-essentials\scripts\emit-update-feed.ps1" `
-            -AppId "multimux" `
+            -App "multimux" `
             -Version $env:REL_VER `
-            -RepoSlug "Desktop-Tooling/multimux" `
+            -Repo "Desktop-Tooling/multimux" `
+            -Tag $relTag `
             -ArtifactsDir "out\installers" `
             -OutDir "out\installers"
       - name: Build Unix binary
