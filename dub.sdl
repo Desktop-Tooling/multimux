@@ -3,11 +3,11 @@ description "Native D multichannel audio mixdown desktop app with lossless video
 authors "Ryan Johnson"
 copyright "Copyright (c) 2026, Desktop-Tooling"
 license "MIT"
-version "0.2.0"
+version "0.2.1"
 
 dependency "app-essentials" repository="git+https://github.com/dev-centr/app-essentials.git" version="74c87cc6bc6b69d1dab90468a38bf70cbfab9563"
-dependency "dui" repository="git+https://github.com/dlang-supplemental/dui.git" version="777c98aa19dda213b0b528d3d377277ee61253df"
-dependency "dew" version="~>0.1.9"
+dependency "dui" repository="git+https://github.com/dlang-supplemental/dui.git" version="01f59bd827c2452ae96c3557d62538b4154b12e0"
+dependency "dew" version="~>0.1.16"
 dependency "tgc" version="~>0.2.0"
 
 targetType "executable"

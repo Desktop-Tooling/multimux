@@ -5,6 +5,10 @@ This document records the developmental history of multimux.
 
 == Timeline
 
+* 2026-12-18 - v0.2.1: Dependency & maintenance release
++
+Updated `dew` to `0.1.16` and `dui` to `0.1.15`.
+
 * link:changelog-details/2026-12-16%20-%20Native%20D%20UI%2C%20Ibex%20Installer%2C%20and%20WinGet%20CI.adoc[2026-12-16 - v0.2.0: Native D UI, Ibex Installer, and WinGet CI]
 +
 Transferred repository to `Desktop-Tooling/multimux`, completed the migration from Electron/SolidJS to native D (`tgc` + `dui` + `dew` + `app-essentials`), fixed Windows GUI subsystem linking (`/SUBSYSTEM:WINDOWS` + `/ENTRY:wmainCRTStartup`), added `installer.kdl` (Ibex NSIS + `osh-shim`), wired cross-platform CI + WinGet release automation using the org `WINGET_TOKEN`, and updated documentation and the static site.
