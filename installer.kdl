@@ -1,6 +1,6 @@
 installer {
     name "multimux"
-    version "0.2.1"
+    version "0.2.2"
     id "DesktopTooling.multimux"
     publisher "Desktop-Tooling"
     description "Multichannel audio mixdown tool for video files powered by ffmpeg"
@@ -11,7 +11,7 @@ installer {
     shim-scope "user"
     extras {
         installDir "$LOCALAPPDATA\\Programs\\multimux"
-        outFile "multimux-0.2.1-windows-x64-setup.exe"
+        outFile "multimux-0.2.2-windows-x64-setup.exe"
         startMenuName "multimux - Audio Track Mixdown"
         startMenuComment "Mix multiple video audio tracks into one master track with lossless video passthrough"
         productCode "{36E7B238-E6AB-414F-9B15-376A3076F2A8}"

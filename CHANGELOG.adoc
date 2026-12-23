@@ -7,6 +7,10 @@ This document records the developmental history of multimux.
 
 == Timeline
 
+* 2026-12-23 - v0.2.2: Dependency & maintenance release
++
+Updated `dew` and `dui` to registry `~>0.1.23`.
+
 * 2026-12-18 - v0.2.1: Dependency & maintenance release
 +
 Updated `dew` to `0.1.16` and `dui` to `0.1.15`.
